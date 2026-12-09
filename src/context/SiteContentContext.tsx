@@ -100,7 +100,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         const parsed = JSON.parse(saved) as Partial<SiteDataState>;
         const defaults = getInitialState();
         return {
-          settings: { ...defaults.settings, ...(parsed.settings ?? {}) },
+          settings: { ...defaults.settings, ...parsed.settings },
           miningSites: Array.isArray(parsed.miningSites) ? parsed.miningSites : defaults.miningSites,
           productionStats: Array.isArray(parsed.productionStats)
             ? parsed.productionStats

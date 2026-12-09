@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+package-lock.json
+*.png
+*.jpg
+*.jpeg
+*.jfif
+*.ico
+
+# Fichiers non supportés par Prettier
+.editorconfig
+.gitattributes
+.gitignore
+.nvmrc
+.env.example
+LICENSE

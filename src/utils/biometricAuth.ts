@@ -291,7 +291,7 @@ export const computeDescriptorSimilarity = (a: number[], b: number[]): number =>
 export const averageFaceDescriptors = (descriptors: number[][]): number[] => {
   if (descriptors.length === 0) return [];
   const len = descriptors[0].length;
-  const sum = new Array<number>(len).fill(0);
+  const sum = Array.from<number>({ length: len }).fill(0);
   for (const desc of descriptors) {
     if (desc.length !== len) continue;
     for (let i = 0; i < len; i++) {
