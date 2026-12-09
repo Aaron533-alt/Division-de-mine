@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Portail officiel interactif de la Division Provinciale des Mines et Géologie du Lualaba (Kolwezi, RDC)",
   "engines": {
-    "node": ">=20"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "vite",

@@ -37,7 +37,7 @@ actualités du secteur minier dans les six territoires du Lualaba.
 
 ### Prérequis
 
-- **Node.js ≥ 20** (voir `.nvmrc` ; `nvm use` pour l'activer)
+- **Node.js ≥ 22.22** (voir `.nvmrc` ; `nvm use` pour l'activer)
 - **npm ≥ 10**
 
 ### Installation

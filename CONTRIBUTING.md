@@ -17,7 +17,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Prérequis : Node.js ≥ 20 (voir `.nvmrc`).
+Prérequis : Node.js ≥ 22.22 (voir `.nvmrc`).
 
 ## Convention de branches
 
