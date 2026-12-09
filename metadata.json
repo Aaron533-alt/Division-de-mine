@@ -1,0 +1,6 @@
+{
+  "name": "Division Provinciale des Mines et Géologie du Lualaba",
+  "description": "Portail officiel interactif des données minières, rapports géologiques et actualités de la Division Provinciale des Mines et Géologie du Lualaba (Kolwezi, RDC).",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
