@@ -12,6 +12,10 @@ import {
   Images,
   Bell,
   BellRing,
+  LayoutList,
+  GalleryHorizontal,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import {
   NewsArticle,
@@ -20,6 +24,7 @@ import {
 } from '../data/lualabaData';
 import { NewsCardIllustration } from './GeologicalVisuals';
 import { useSiteContent } from '../context/SiteContentContext';
+import { TiltCard } from './TiltCard';
 
 interface NewsAndAgendaSectionProps {
   onSelectNews: (article: NewsArticle) => void;
@@ -82,12 +87,15 @@ const NewsCarouselCard: React.FC<NewsCarouselCardProps> = ({
   };
 
   return (
-    <motion.article
+    <TiltCard
+      asArticle
+      maxTilt={10}
+      scaleOnHover={1.025}
+      glareOpacity={0.18}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ delay: index * 0.06, duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -6 }}
       onClick={() => onSelect(article)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -263,7 +271,7 @@ const NewsCarouselCard: React.FC<NewsCarouselCardProps> = ({
           </button>
         </div>
       </div>
-    </motion.article>
+    </TiltCard>
   );
 };
 
@@ -286,6 +294,8 @@ export const NewsAndAgendaSection: React.FC<NewsAndAgendaSectionProps> = ({
   const [activeAgendaIndex, setActiveAgendaIndex] = useState(0);
   const [leadPhotoIdx, setLeadPhotoIdx] = useState(0);
   const [agendaFilter, setAgendaFilter] = useState<'Tous' | AgendaEvent['type'] | 'Suivis'>('Tous');
+  const [mobileAgendaView, setMobileAgendaView] = useState<'list' | 'carousel'>('list');
+  const [showAllMobileAgenda, setShowAllMobileAgenda] = useState(false);
 
   const sortedAgenda = React.useMemo(
     () => [...agendaEvents].sort((a, b) => a.isoDate.localeCompare(b.isoDate)),
@@ -600,10 +610,11 @@ export const NewsAndAgendaSection: React.FC<NewsAndAgendaSectionProps> = ({
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5"
           >
-            <motion.div
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.2 }}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 text-white shadow-md transition-shadow hover:shadow-xl"
+            <TiltCard
+              maxTilt={7}
+              scaleOnHover={1.015}
+              glareOpacity={0.14}
+              className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 text-white shadow-md transition-shadow hover:shadow-xl"
             >
               <div className="relative">
                 <div className="bg-[#CE1021] px-5 py-2 text-xs font-semibold tracking-wider text-white">
@@ -644,13 +655,13 @@ export const NewsAndAgendaSection: React.FC<NewsAndAgendaSectionProps> = ({
                   </div>
                 )}
               </div>
-            </motion.div>
+            </TiltCard>
           </motion.div>
 
           {/* Right 7 cols: AGENDA & AVIS OFFICIELS */}
           <div className="flex flex-col justify-between lg:col-span-7">
             <div>
-              <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2.5">
                     <span
@@ -671,15 +682,15 @@ export const NewsAndAgendaSection: React.FC<NewsAndAgendaSectionProps> = ({
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={onShowAllAgenda}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#CE1021] px-4 py-2 text-xs font-semibold text-[#CE1021] transition-colors hover:bg-[#CE1021] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-full border border-[#CE1021] px-4 py-2 text-xs font-semibold text-[#CE1021] transition-colors hover:bg-[#CE1021] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>Voir tout l&apos;agenda ({agendaEvents.length})</span>
+                  <span>Tout voir &amp; rechercher ({agendaEvents.length})</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </motion.button>
               </div>
 
-              {/* Interactive Filter Tabs for Agenda & Avis */}
-              <div className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+              {/* Interactive Filter Tabs (wrap cleanly on mobile with >=44px touch targets) */}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {(
                   [
                     { key: 'Tous', label: 'Tous' },
@@ -700,11 +711,12 @@ export const NewsAndAgendaSection: React.FC<NewsAndAgendaSectionProps> = ({
                       onClick={() => {
                         setAgendaFilter(tab.key);
                         setActiveAgendaIndex(0);
+                        setShowAllMobileAgenda(false);
                       }}
-                      className={`min-h-[34px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-lg px-3.5 py-2 sm:px-3 sm:py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         active
-                          ? 'bg-[#004E9E] text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                          ? 'bg-[#004E9E] text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
                       }`}
                     >
                       {tab.label}
@@ -713,171 +725,343 @@ export const NewsAndAgendaSection: React.FC<NewsAndAgendaSectionProps> = ({
                 })}
               </div>
 
-              {/* Agenda Cards Carousel */}
+              {/* Mobile View Switcher (Liste tactile vs Carrousel) */}
+              {filteredAgenda.length > 0 && (
+                <div className="mt-3.5 flex items-center justify-between gap-3 sm:hidden">
+                  <span className="text-xs font-medium text-slate-500 tabular-nums">
+                    {filteredAgenda.length} avis / événement{filteredAgenda.length > 1 ? 's' : ''}
+                  </span>
+                  <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setMobileAgendaView('list')}
+                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                        mobileAgendaView === 'list'
+                          ? 'bg-white text-[#004E9E] shadow-xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      <LayoutList className="h-3.5 w-3.5" />
+                      <span>Liste</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobileAgendaView('carousel')}
+                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                        mobileAgendaView === 'carousel'
+                          ? 'bg-white text-[#004E9E] shadow-xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      <GalleryHorizontal className="h-3.5 w-3.5" />
+                      <span>Carrousel</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Agenda Empty State or Responsive Content */}
               {filteredAgenda.length === 0 ? (
-                <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-6 text-center">
+                <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center">
                   <p className="text-sm font-medium text-slate-700">
                     Aucun avis ou événement dans cette catégorie pour le moment.
                   </p>
                   <button
                     type="button"
                     onClick={() => setAgendaFilter('Tous')}
-                    className="mt-3 rounded-full bg-[#007FFF] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#004E9E] cursor-pointer"
+                    className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-[#007FFF] px-5 py-2 text-xs font-semibold text-white hover:bg-[#004E9E] cursor-pointer"
                   >
                     Afficher tout l&apos;agenda
                   </button>
                 </div>
               ) : (
-                <div
-                  ref={agendaScrollRef}
-                  className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 sm:mt-5"
-                >
-                  {filteredAgenda.map((evt, idx) => {
-                    const isSaved = savedAgendaIds.includes(evt.id);
-                    const badgeBg =
-                      evt.type === 'Avis Réglementaire'
-                        ? 'bg-[#CE1021] text-white'
-                        : evt.type === 'Commission Technique'
-                          ? 'bg-[#007FFF] text-white'
-                          : evt.type === 'Atelier Géologique'
-                            ? 'bg-[#F7D618] text-slate-950'
-                            : idx % 2 === 0
-                              ? 'bg-[#004E9E] text-white'
-                              : 'bg-slate-800 text-white';
-                    return (
-                      <motion.div
-                        key={evt.id}
-                        whileHover={{ y: -4 }}
-                        whileTap={{ scale: 0.98 }}
-                        transition={{ duration: 0.18 }}
-                        onClick={() => onSelectEvent(evt)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            onSelectEvent(evt);
-                          }
-                        }}
-                        className={`group relative flex w-[250px] shrink-0 snap-start cursor-pointer flex-col justify-between overflow-hidden rounded-xl border bg-white p-5 shadow-sm transition-all hover:shadow-md ${
-                          isSaved ? 'border-[#007FFF]' : 'border-slate-200'
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <div
-                              className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg font-bold tabular-nums ${badgeBg}`}
+                <>
+                  {/* MOBILE TOUCH-FIRST LIST MODE (Default on < sm screens) */}
+                  {mobileAgendaView === 'list' && (
+                    <div className="mt-4 space-y-3 sm:hidden">
+                      {(showAllMobileAgenda ? filteredAgenda : filteredAgenda.slice(0, 3)).map(
+                        (evt, idx) => {
+                          const isSaved = savedAgendaIds.includes(evt.id);
+                          const badgeBg =
+                            evt.type === 'Avis Réglementaire'
+                              ? 'bg-[#CE1021] text-white'
+                              : evt.type === 'Commission Technique'
+                                ? 'bg-[#007FFF] text-white'
+                                : evt.type === 'Atelier Géologique'
+                                  ? 'bg-[#F7D618] text-slate-950'
+                                  : idx % 2 === 0
+                                    ? 'bg-[#004E9E] text-white'
+                                    : 'bg-slate-800 text-white';
+
+                          return (
+                            <article
+                              key={evt.id}
+                              onClick={() => onSelectEvent(evt)}
+                              className={`rounded-2xl border bg-white p-4 shadow-xs transition-colors active:bg-slate-50 cursor-pointer ${
+                                isSaved ? 'border-[#007FFF] ring-1 ring-[#007FFF]/20' : 'border-slate-200'
+                              }`}
                             >
-                              <span className="text-lg leading-none">{evt.day}</span>
-                              <span className="mt-0.5 text-[10px] tracking-wider">{evt.month}</span>
-                            </div>
+                              <div className="flex items-start gap-3.5">
+                                <div
+                                  className={`flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-xl font-bold tabular-nums ${badgeBg}`}
+                                >
+                                  <span className="text-lg leading-none">{evt.day}</span>
+                                  <span className="mt-0.5 text-[10px] tracking-wider">
+                                    {evt.month}
+                                  </span>
+                                </div>
 
-                            <div className="flex flex-col items-end gap-1.5 min-w-0">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleSavedAgenda(evt.id);
-                                }}
-                                aria-label={
-                                  isSaved
-                                    ? 'Retirer de mes rappels'
-                                    : 'Suivre cet avis / événement'
-                                }
-                                title={isSaved ? 'Rappel activé' : 'Activer un rappel'}
-                                className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer ${
-                                  isSaved
-                                    ? 'border-[#007FFF] bg-[#007FFF]/10 text-[#004E9E]'
-                                    : 'border-slate-200 text-slate-400 hover:border-[#007FFF] hover:text-[#007FFF]'
-                                }`}
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-slate-500">
+                                    <span className="font-semibold text-[#004E9E]">{evt.type}</span>
+                                    {evt.referenceCode && (
+                                      <>
+                                        <span aria-hidden="true">·</span>
+                                        <span className="font-mono text-slate-700">
+                                          {evt.referenceCode}
+                                        </span>
+                                      </>
+                                    )}
+                                  </div>
+                                  <h3 className="mt-1 text-[15px] font-semibold leading-snug text-slate-900">
+                                    {evt.title}
+                                  </h3>
+                                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                                    {evt.description}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+                                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                  <Calendar className="h-3.5 w-3.5 shrink-0 text-[#007FFF]" />
+                                  <span>{evt.time}</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 min-w-0">
+                                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#CE1021]" />
+                                  <span className="truncate">{evt.location}</span>
+                                </span>
+                              </div>
+
+                              {/* Thumb-zone Action Row (44px+ touch targets) */}
+                              <div
+                                className="mt-3 flex items-center gap-2.5"
+                                onClick={(e) => e.stopPropagation()}
                               >
-                                {isSaved ? (
-                                  <BellRing className="h-3.5 w-3.5" />
-                                ) : (
-                                  <Bell className="h-3.5 w-3.5" />
-                                )}
-                              </button>
-                              <span className="text-right text-[11px] font-medium text-slate-500 truncate max-w-[140px]">
-                                {evt.type}
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSavedAgenda(evt.id)}
+                                  className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                    isSaved
+                                      ? 'border-[#007FFF] bg-[#007FFF]/10 text-[#004E9E]'
+                                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-[#007FFF]'
+                                  }`}
+                                >
+                                  {isSaved ? (
+                                    <BellRing className="h-4 w-4" />
+                                  ) : (
+                                    <Bell className="h-4 w-4" />
+                                  )}
+                                  <span>{isSaved ? 'Suivi' : 'Rappel'}</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectEvent(evt)}
+                                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#004E9E] px-4 text-xs font-semibold text-white transition-colors active:bg-[#003B78] cursor-pointer"
+                                >
+                                  <span>Consulter &amp; s&apos;inscrire</span>
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </article>
+                          );
+                        }
+                      )}
+
+                      {filteredAgenda.length > 3 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAllMobileAgenda((prev) => !prev)}
+                          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-xs font-semibold text-[#004E9E] transition-colors active:bg-slate-100 cursor-pointer"
+                        >
+                          {showAllMobileAgenda ? (
+                            <>
+                              <ChevronUp className="h-4 w-4" />
+                              <span>Réduire la liste</span>
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-4 w-4" />
+                              <span>
+                                Afficher les {filteredAgenda.length - 3} autres avis
                               </span>
-                            </div>
-                          </div>
-
-                          {evt.referenceCode && (
-                            <p className="mt-3 font-mono text-[10px] font-semibold text-[#004E9E]">
-                              {evt.referenceCode}
-                            </p>
+                            </>
                           )}
+                        </button>
+                      )}
+                    </div>
+                  )}
 
-                          <h3
-                            className={`${
-                              evt.referenceCode ? 'mt-1' : 'mt-4'
-                            } line-clamp-3 text-sm font-semibold leading-snug text-slate-900 group-hover:text-[#004E9E] transition-colors`}
+                  {/* CAROUSEL MODE (Always on >= sm; optional toggle on mobile) */}
+                  <div
+                    className={
+                      mobileAgendaView === 'carousel' ? 'block' : 'hidden sm:block'
+                    }
+                  >
+                    <div
+                      ref={agendaScrollRef}
+                      className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 touch-pan-x sm:mt-5"
+                    >
+                      {filteredAgenda.map((evt, idx) => {
+                        const isSaved = savedAgendaIds.includes(evt.id);
+                        const badgeBg =
+                          evt.type === 'Avis Réglementaire'
+                            ? 'bg-[#CE1021] text-white'
+                            : evt.type === 'Commission Technique'
+                              ? 'bg-[#007FFF] text-white'
+                              : evt.type === 'Atelier Géologique'
+                                ? 'bg-[#F7D618] text-slate-950'
+                                : idx % 2 === 0
+                                  ? 'bg-[#004E9E] text-white'
+                                  : 'bg-slate-800 text-white';
+                        return (
+                          <TiltCard
+                            key={evt.id}
+                            maxTilt={8}
+                            scaleOnHover={1.02}
+                            glareOpacity={0.12}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onSelectEvent(evt)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onSelectEvent(evt);
+                              }
+                            }}
+                            className={`group relative flex w-[82vw] max-w-[290px] sm:w-[250px] shrink-0 snap-start cursor-pointer flex-col justify-between overflow-hidden rounded-xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md ${
+                              isSaved ? 'border-[#007FFF]' : 'border-slate-200'
+                            }`}
                           >
-                            {evt.title}
-                          </h3>
-                        </div>
+                            <div>
+                              <div className="flex items-start justify-between gap-2">
+                                <div
+                                  className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg font-bold tabular-nums ${badgeBg}`}
+                                >
+                                  <span className="text-lg leading-none">{evt.day}</span>
+                                  <span className="mt-0.5 text-[10px] tracking-wider">{evt.month}</span>
+                                </div>
 
-                        <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                          <p className="flex items-center gap-1.5 truncate">
-                            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#007FFF]" />
-                            <span className="tabular-nums">{evt.time}</span>
-                          </p>
-                          <p className="flex items-center gap-1.5 truncate">
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#CE1021]" />
-                            <span className="truncate">{evt.location}</span>
-                          </p>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
+                                <div className="flex flex-col items-end gap-1.5 min-w-0">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      toggleSavedAgenda(evt.id);
+                                    }}
+                                    aria-label={
+                                      isSaved
+                                        ? 'Retirer de mes rappels'
+                                        : 'Suivre cet avis / événement'
+                                    }
+                                    title={isSaved ? 'Rappel activé' : 'Activer un rappel'}
+                                    className={`flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                                      isSaved
+                                        ? 'border-[#007FFF] bg-[#007FFF]/10 text-[#004E9E]'
+                                        : 'border-slate-200 text-slate-400 hover:border-[#007FFF] hover:text-[#007FFF]'
+                                    }`}
+                                  >
+                                    {isSaved ? (
+                                      <BellRing className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                                    ) : (
+                                      <Bell className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                                    )}
+                                  </button>
+                                  <span className="text-right text-[11px] font-medium text-slate-500 truncate max-w-[140px]">
+                                    {evt.type}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {evt.referenceCode && (
+                                <p className="mt-3 font-mono text-[10px] font-semibold text-[#004E9E]">
+                                  {evt.referenceCode}
+                                </p>
+                              )}
+
+                              <h3
+                                className={`${
+                                  evt.referenceCode ? 'mt-1' : 'mt-4'
+                                } line-clamp-3 text-sm font-semibold leading-snug text-slate-900 group-hover:text-[#004E9E] transition-colors`}
+                              >
+                                {evt.title}
+                              </h3>
+                            </div>
+
+                            <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                              <p className="flex items-center gap-1.5 truncate">
+                                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#007FFF]" />
+                                <span className="tabular-nums">{evt.time}</span>
+                              </p>
+                              <p className="flex items-center gap-1.5 truncate">
+                                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#CE1021]" />
+                                <span className="truncate">{evt.location}</span>
+                              </p>
+                            </div>
+                          </TiltCard>
+                        );
+                      })}
+                    </div>
+
+                    {/* Agenda Carousel Arrows */}
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 sm:mt-5">
+                      <div className="flex items-center gap-2.5">
+                        <motion.button
+                          type="button"
+                          whileHover={{ scale: 1.08 }}
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() =>
+                            scrollCarousel(
+                              agendaScrollRef,
+                              'prev',
+                              activeAgendaIndex,
+                              Math.max(0, filteredAgenda.length - 1),
+                              setActiveAgendaIndex
+                            )
+                          }
+                          aria-label="Événement précédent"
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-[#CE1021] text-white shadow-sm transition-colors hover:bg-[#9F0C19] sm:h-9 sm:w-9 cursor-pointer"
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                        </motion.button>
+                        <motion.button
+                          type="button"
+                          whileHover={{ scale: 1.08 }}
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() =>
+                            scrollCarousel(
+                              agendaScrollRef,
+                              'next',
+                              activeAgendaIndex,
+                              Math.max(0, filteredAgenda.length - 1),
+                              setActiveAgendaIndex
+                            )
+                          }
+                          aria-label="Événement suivant"
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-[#007FFF] text-white shadow-sm transition-colors hover:bg-[#004E9E] sm:h-9 sm:w-9 cursor-pointer"
+                        >
+                          <ArrowRight className="h-4 w-4" />
+                        </motion.button>
+                        <span className="ml-1 text-xs text-slate-500">
+                          Cliquez sur un avis pour consulter, suivre ou vous inscrire.
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </>
               )}
-            </div>
-
-            {/* Agenda Carousel Arrows */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 sm:mt-5">
-              <div className="flex items-center gap-2.5">
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() =>
-                    scrollCarousel(
-                      agendaScrollRef,
-                      'prev',
-                      activeAgendaIndex,
-                      Math.max(0, filteredAgenda.length - 1),
-                      setActiveAgendaIndex
-                    )
-                  }
-                  aria-label="Événement précédent"
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-[#CE1021] text-white shadow-sm transition-colors hover:bg-[#9F0C19] sm:h-9 sm:w-9 cursor-pointer"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() =>
-                    scrollCarousel(
-                      agendaScrollRef,
-                      'next',
-                      activeAgendaIndex,
-                      Math.max(0, filteredAgenda.length - 1),
-                      setActiveAgendaIndex
-                    )
-                  }
-                  aria-label="Événement suivant"
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-[#007FFF] text-white shadow-sm transition-colors hover:bg-[#004E9E] sm:h-9 sm:w-9 cursor-pointer"
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </motion.button>
-                <span className="ml-1 text-xs text-slate-500">
-                  Cliquez sur un avis pour consulter, suivre ou vous inscrire.
-                </span>
-              </div>
             </div>
           </div>
         </div>

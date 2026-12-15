@@ -27,6 +27,9 @@ interface HeaderHeroDockProps {
   onSelectReport: (report: GeologicalReport) => void;
   onSelectNews: (article: NewsArticle) => void;
   onQuickCadastreFilter: () => void;
+  compactHeaderOnly?: boolean;
+  activePage?: 'home' | 'mining-data' | 'kiosque';
+  onGoHome?: () => void;
 }
 
 export const HeaderHeroDock: React.FC<HeaderHeroDockProps> = ({
@@ -37,6 +40,9 @@ export const HeaderHeroDock: React.FC<HeaderHeroDockProps> = ({
   onSelectReport,
   onSelectNews,
   onQuickCadastreFilter,
+  compactHeaderOnly = false,
+  activePage = 'home',
+  onGoHome,
 }) => {
   const { data } = useSiteContent();
   const { settings, miningSites, reports, news } = data;
@@ -168,7 +174,11 @@ export const HeaderHeroDock: React.FC<HeaderHeroDockProps> = ({
             href="#top"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              if (onGoHome) {
+                onGoHome();
+              } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
             }}
             className="flex items-center gap-2.5 text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#007FFF]"
           >
@@ -185,20 +195,31 @@ export const HeaderHeroDock: React.FC<HeaderHeroDockProps> = ({
               { label: 'Données Minières', id: 'donnees-minieres' },
               { label: 'Rapports', id: 'kiosque-rapports' },
               { label: 'Agenda', id: 'agenda-officiel' },
-            ].map((navItem) => (
-              <button
-                key={navItem.id}
-                type="button"
-                onClick={() => onNavigateSection(navItem.id)}
-                className="group relative py-1 transition-colors hover:text-[#004E9E] whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>{navItem.label}</span>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 rounded-full bg-[#007FFF] transition-transform duration-200 ease-out group-hover:scale-x-100"
-                />
-              </button>
-            ))}
+            ].map((navItem) => {
+              const isCurrentPage =
+                (navItem.id === 'donnees-minieres' && activePage === 'mining-data') ||
+                (navItem.id === 'kiosque-rapports' && activePage === 'kiosque');
+              return (
+                <button
+                  key={navItem.id}
+                  type="button"
+                  onClick={() => onNavigateSection(navItem.id)}
+                  className={`group relative py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isCurrentPage
+                      ? 'font-semibold text-[#007FFF]'
+                      : 'hover:text-[#004E9E]'
+                  }`}
+                >
+                  <span>{navItem.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left rounded-full bg-[#007FFF] transition-transform duration-200 ease-out ${
+                      isCurrentPage ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                    }`}
+                  />
+                </button>
+              );
+            })}
             <button
               type="button"
               onClick={onOpenAdmin}
@@ -295,7 +316,8 @@ export const HeaderHeroDock: React.FC<HeaderHeroDockProps> = ({
       </header>
 
       {/* Hero Section with Centered Typography, Integrated Pill Search & Floating Quick-Access Bar */}
-      <section id="top" className="relative bg-white pb-8 sm:pb-12">
+      {!compactHeaderOnly && (
+        <section id="top" className="relative bg-white pb-8 sm:pb-12">
         <div className="relative overflow-hidden bg-slate-950">
           <div className="relative flex min-h-[480px] flex-col items-center justify-center sm:min-h-[560px] lg:min-h-[610px]">
             {/* Background Hero Photograph with subtle scroll parallax */}
@@ -516,7 +538,8 @@ export const HeaderHeroDock: React.FC<HeaderHeroDockProps> = ({
             </div>
           </motion.div>
         </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 };

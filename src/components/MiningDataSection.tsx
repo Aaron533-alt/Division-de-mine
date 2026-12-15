@@ -8,6 +8,7 @@ import {
   Layers,
   Filter,
   RotateCcw,
+  ArrowLeft,
 } from 'lucide-react';
 import {
   MiningSiteRecord,
@@ -16,17 +17,21 @@ import {
   PermitType,
 } from '../data/lualabaData';
 import { useSiteContent } from '../context/SiteContentContext';
+import { TiltCard } from './TiltCard';
+import { CountingNumber } from './CountingNumber';
 
 interface MiningDataSectionProps {
   onSelectSite: (site: MiningSiteRecord) => void;
   externalPermitFilter: PermitType | 'Tous';
   onResetExternalFilter: () => void;
+  onBackHome?: () => void;
 }
 
 export const MiningDataSection: React.FC<MiningDataSectionProps> = ({
   onSelectSite,
   externalPermitFilter,
   onResetExternalFilter,
+  onBackHome,
 }) => {
   const { data } = useSiteContent();
   const { miningSites, productionStats, territories } = data;
@@ -146,8 +151,29 @@ export const MiningDataSection: React.FC<MiningDataSectionProps> = ({
   );
 
   return (
-    <section id="donnees-minieres" className="border-y border-slate-200 bg-slate-50/70 py-14">
+    <section
+      id="donnees-minieres"
+      className={`border-b border-slate-200 bg-slate-50/70 ${
+        onBackHome ? 'min-h-[75vh] pt-8 pb-16 sm:pt-10' : 'border-t py-14'
+      }`}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {onBackHome && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:border-[#007FFF] hover:text-[#004E9E] cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Retour à l&apos;accueil</span>
+            </button>
+            <span className="text-xs font-medium text-slate-500">
+              Portail Provincial <span aria-hidden="true">·</span> Données Minières &amp; Cadastre
+            </span>
+          </div>
+        )}
+
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -201,56 +227,74 @@ export const MiningDataSection: React.FC<MiningDataSectionProps> = ({
           </div>
         </motion.div>
 
-        {/* 4-Column Quantitative KPI Strip (Tabular Numerals + Scroll/Hover animation) */}
+        {/* 4-Column Quantitative KPI Strip (Counting Numbers 0 -> target + Tabular Numerals) */}
         <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
             {
               label: `Cuivre consolidé (${latestStat.year})`,
-              value: latestStat.cuivreKt.toLocaleString('fr-FR'),
+              numericValue: latestStat.cuivreKt,
+              decimals: 0,
               unit: 'kt',
-              note: `Part artisanale : ${latestStat.artisanalPercent.toFixed(1).replace('.', ',')} %`,
+              note: (
+                <>
+                  Part artisanale :{' '}
+                  <CountingNumber value={latestStat.artisanalPercent} decimals={1} duration={1.1} /> %
+                </>
+              ),
               noteClass: 'text-[#004E9E]',
             },
             {
               label: `Cobalt consolidé (${latestStat.year})`,
-              value: latestStat.cobaltKt.toFixed(1).replace('.', ','),
+              numericValue: latestStat.cobaltKt,
+              decimals: 1,
               unit: 'kt',
               note: 'Bilan provincial certifié',
               noteClass: 'text-[#004E9E]',
             },
             {
               label: `Manganèse (${latestStat.year})`,
-              value: latestStat.manganeseKt.toFixed(1).replace('.', ','),
+              numericValue: latestStat.manganeseKt,
+              decimals: 1,
               unit: 'kt',
               note: 'Secteur Kisenge–Dilolo',
               noteClass: 'text-[#C89B00]',
             },
             {
               label: 'Titres & Périmètres suivis',
-              value: totalPermitsCount.toLocaleString('fr-FR'),
+              numericValue: totalPermitsCount,
+              decimals: 0,
               unit: 'actifs',
-              note: `${miningSites.length} gisements indexés`,
+              note: (
+                <>
+                  <CountingNumber value={miningSites.length} decimals={0} duration={1.0} /> gisements indexés
+                </>
+              ),
               noteClass: 'text-[#CE1021]',
             },
           ].map((kpi, idx) => (
-            <motion.div
+            <TiltCard
               key={kpi.label}
+              maxTilt={7}
+              scaleOnHover={1.02}
+              glareOpacity={0.12}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ delay: idx * 0.06, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ y: -4 }}
-              className="rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-md"
+              className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-md"
             >
               <p className="text-xs font-medium text-slate-500">{kpi.label}</p>
               <p className="mt-2 font-mono text-2xl text-slate-900 tabular-nums sm:text-3xl">
-                <span className={kpi.unit === 'kt' ? 'font-bold' : 'font-semibold'}>
-                  {kpi.value}
-                </span>{' '}
+                <CountingNumber
+                  value={kpi.numericValue}
+                  decimals={kpi.decimals}
+                  duration={1.25}
+                  className="font-extrabold"
+                />{' '}
                 <span className="text-sm font-normal text-slate-500">{kpi.unit}</span>
               </p>
               <p className={`mt-1 text-xs font-medium ${kpi.noteClass}`}>{kpi.note}</p>
-            </motion.div>
+            </TiltCard>
           ))}
         </div>
 
@@ -393,8 +437,22 @@ export const MiningDataSection: React.FC<MiningDataSectionProps> = ({
                         </p>
                         <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 text-xs">
                           <span className="font-medium text-slate-700">{site.primarySubstance}</span>
-                          <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                            {site.annualProductionTonnes.toLocaleString('fr-FR')} t · {site.gradePercent.toFixed(2)} %
+                          <span className="font-mono text-slate-900 tabular-nums">
+                            <CountingNumber
+                              value={site.annualProductionTonnes}
+                              decimals={0}
+                              duration={0.95}
+                              className="font-extrabold text-slate-950"
+                            />{' '}
+                            <span className="font-medium text-slate-500">t</span>{' '}
+                            <span aria-hidden="true">·</span>{' '}
+                            <CountingNumber
+                              value={site.gradePercent}
+                              decimals={2}
+                              duration={0.95}
+                              className="font-extrabold text-slate-950"
+                            />{' '}
+                            <span className="font-normal text-slate-500">%</span>
                           </span>
                         </div>
                       </button>
@@ -458,11 +516,23 @@ export const MiningDataSection: React.FC<MiningDataSectionProps> = ({
                               {site.primarySubstance}
                               {site.secondarySubstance ? ` / ${site.secondarySubstance.split(' ')[0]}` : ''}
                             </td>
-                            <td className="px-4 py-3.5 text-right font-mono text-xs font-medium text-slate-900 tabular-nums whitespace-nowrap">
-                              {site.annualProductionTonnes.toLocaleString('fr-FR')} t
+                            <td className="px-4 py-3.5 text-right font-mono text-xs text-slate-950 tabular-nums whitespace-nowrap">
+                              <CountingNumber
+                                value={site.annualProductionTonnes}
+                                decimals={0}
+                                duration={0.95}
+                                className="font-extrabold"
+                              />{' '}
+                              <span className="font-medium text-slate-500">t</span>
                             </td>
-                            <td className="px-4 py-3.5 text-right font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">
-                              {site.gradePercent.toFixed(2)} %
+                            <td className="px-4 py-3.5 text-right font-mono text-xs text-slate-900 tabular-nums whitespace-nowrap">
+                              <CountingNumber
+                                value={site.gradePercent}
+                                decimals={2}
+                                duration={0.95}
+                                className="font-extrabold"
+                              />{' '}
+                              <span className="font-normal text-slate-500">%</span>
                             </td>
                             <td className="px-5 py-3.5 text-right">
                               <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#CE1021] group-hover:translate-x-0.5 transition-transform">
@@ -584,8 +654,8 @@ export const MiningDataSection: React.FC<MiningDataSectionProps> = ({
                     <div className="flex items-center justify-between">
                       <dt className="text-slate-600">Cuivre métal / équiv.</dt>
                       <dd className="font-mono text-slate-900 tabular-nums">
-                        <strong className="font-bold">
-                          {selectedYearStat.cuivreKt.toLocaleString('fr-FR')}
+                        <strong className="font-extrabold">
+                          <CountingNumber value={selectedYearStat.cuivreKt} decimals={0} duration={0.9} className="font-extrabold" />
                         </strong>{' '}
                         <span className="font-normal text-slate-500">kt</span>
                       </dd>
@@ -593,8 +663,8 @@ export const MiningDataSection: React.FC<MiningDataSectionProps> = ({
                     <div className="flex items-center justify-between">
                       <dt className="text-slate-600">Cobalt contenu</dt>
                       <dd className="font-mono text-slate-900 tabular-nums">
-                        <strong className="font-bold">
-                          {selectedYearStat.cobaltKt.toFixed(1).replace('.', ',')}
+                        <strong className="font-extrabold">
+                          <CountingNumber value={selectedYearStat.cobaltKt} decimals={1} duration={0.9} className="font-extrabold" />
                         </strong>{' '}
                         <span className="font-normal text-slate-500">kt</span>
                       </dd>
@@ -602,16 +672,16 @@ export const MiningDataSection: React.FC<MiningDataSectionProps> = ({
                     <div className="flex items-center justify-between">
                       <dt className="text-slate-600">Manganèse (Kisenge)</dt>
                       <dd className="font-mono text-slate-900 tabular-nums">
-                        <strong className="font-bold">
-                          {selectedYearStat.manganeseKt.toFixed(1).replace('.', ',')}
+                        <strong className="font-extrabold">
+                          <CountingNumber value={selectedYearStat.manganeseKt} decimals={1} duration={0.9} className="font-extrabold" />
                         </strong>{' '}
                         <span className="font-normal text-slate-500">kt</span>
                       </dd>
                     </div>
                     <div className="flex items-center justify-between border-t border-slate-200 pt-3">
                       <dt className="text-slate-600">Part artisanale encadrée</dt>
-                      <dd className="font-mono font-semibold text-[#CE1021] tabular-nums">
-                        {selectedYearStat.artisanalPercent.toFixed(1).replace('.', ',')} %
+                      <dd className="font-mono font-extrabold text-[#CE1021] tabular-nums">
+                        <CountingNumber value={selectedYearStat.artisanalPercent} decimals={1} duration={0.9} className="font-extrabold" /> %
                       </dd>
                     </div>
                   </dl>

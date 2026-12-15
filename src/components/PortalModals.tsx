@@ -526,7 +526,7 @@ export const EventDetailModal: React.FC<{
             <button
               type="button"
               onClick={() => toggleSavedAgenda(event.id)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 isSaved
                   ? 'border-[#007FFF] bg-[#007FFF]/10 text-[#004E9E]'
                   : 'border-slate-200 text-slate-600 hover:border-[#007FFF]'
@@ -576,7 +576,7 @@ export const EventDetailModal: React.FC<{
                     value={rsvpOrg}
                     onChange={(e) => setRsvpOrg(e.target.value)}
                     placeholder="Société / Nom du participant *"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#007FFF] focus:outline-none"
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-900 focus:border-[#007FFF] focus:outline-none"
                   />
                   <input
                     type="email"
@@ -584,7 +584,7 @@ export const EventDetailModal: React.FC<{
                     value={rsvpEmail}
                     onChange={(e) => setRsvpEmail(e.target.value)}
                     placeholder="Courriel professionnel *"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#007FFF] focus:outline-none"
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-900 focus:border-[#007FFF] focus:outline-none"
                   />
                 </div>
                 <input
@@ -592,19 +592,19 @@ export const EventDetailModal: React.FC<{
                   value={rsvpNote}
                   onChange={(e) => setRsvpNote(e.target.value)}
                   placeholder="Titre minier ou précision (optionnel)"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#007FFF] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-900 focus:border-[#007FFF] focus:outline-none"
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setShowRsvpForm(false)}
-                    className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 cursor-pointer"
+                    className="min-h-[44px] sm:min-h-[36px] rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-600 cursor-pointer"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
-                    className="rounded-full bg-[#CE1021] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#9F0C19] cursor-pointer"
+                    className="min-h-[44px] sm:min-h-[36px] rounded-full bg-[#CE1021] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#9F0C19] cursor-pointer"
                   >
                     Valider l&apos;enregistrement
                   </button>
@@ -617,7 +617,7 @@ export const EventDetailModal: React.FC<{
             <button
               type="button"
               onClick={() => handleCopyNotice(event)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               <Share2 className="h-3.5 w-3.5 text-[#007FFF]" />
               <span>{copiedNotice ? 'Avis copié' : 'Partager'}</span>
@@ -628,7 +628,7 @@ export const EventDetailModal: React.FC<{
                 <button
                   type="button"
                   onClick={() => setShowRsvpForm(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#CE1021] px-4 py-2 text-xs font-semibold text-[#CE1021] hover:bg-[#CE1021] hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1.5 rounded-full border border-[#CE1021] px-4 py-2 text-xs font-semibold text-[#CE1021] hover:bg-[#CE1021] hover:text-white transition-colors cursor-pointer"
                 >
                   <span>Confirmer / S&apos;inscrire</span>
                 </button>
@@ -639,7 +639,7 @@ export const EventDetailModal: React.FC<{
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => handleDownloadIcs(event)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#007FFF] px-5 py-2 text-xs font-semibold text-white hover:bg-[#004E9E] cursor-pointer"
+                className="inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-full bg-[#007FFF] px-5 py-2 text-xs font-semibold text-white hover:bg-[#004E9E] cursor-pointer"
               >
                 {icsDownloaded ? (
                   <>
@@ -738,11 +738,11 @@ export const ArchiveListModal: React.FC<{
                 value={agendaSearch}
                 onChange={(e) => setAgendaSearch(e.target.value)}
                 placeholder="Rechercher un avis, une commission, un lieu..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs text-slate-900 focus:border-[#007FFF] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-base sm:text-xs text-slate-900 focus:border-[#007FFF] focus:bg-white focus:outline-none"
               />
             </div>
 
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+            <div className="flex flex-wrap items-center gap-2">
               {(
                 [
                   { key: 'Tous', label: 'Tous' },
@@ -757,7 +757,7 @@ export const ArchiveListModal: React.FC<{
                   key={tab.key}
                   type="button"
                   onClick={() => setAgendaTypeFilter(tab.key)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-lg px-3.5 py-2 sm:px-3 sm:py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                     agendaTypeFilter === tab.key
                       ? 'bg-[#004E9E] text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -810,7 +810,7 @@ export const ArchiveListModal: React.FC<{
                       type="button"
                       onClick={() => toggleSavedAgenda(evt.id)}
                       aria-label={isSaved ? 'Retirer le rappel' : 'Activer le rappel'}
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                      className={`flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer ${
                         isSaved
                           ? 'border-[#007FFF] bg-[#007FFF]/10 text-[#004E9E]'
                           : 'border-slate-200 text-slate-400 hover:border-[#007FFF] hover:text-[#007FFF]'

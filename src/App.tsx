@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
 import {
   MiningSiteRecord,
@@ -30,6 +30,12 @@ import {
 
 export default function App() {
   const [isAdminView, setIsAdminView] = useState(false);
+  const [publicPage, setPublicPage] = useState<'home' | 'mining-data' | 'kiosque'>(() => {
+    if (typeof window === 'undefined') return 'home';
+    if (window.location.hash === '#donnees-minieres') return 'mining-data';
+    if (window.location.hash === '#kiosque-rapports') return 'kiosque';
+    return 'home';
+  });
   const [selectedSite, setSelectedSite] = useState<MiningSiteRecord | null>(null);
   const [selectedReport, setSelectedReport] = useState<GeologicalReport | null>(null);
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
@@ -38,12 +44,77 @@ export default function App() {
   const [isGuichetOpen, setIsGuichetOpen] = useState(false);
   const [externalPermitFilter, setExternalPermitFilter] = useState<PermitType | 'Tous'>('Tous');
 
-  const navigateToSection = useCallback((sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === '#donnees-minieres') {
+        setPublicPage('mining-data');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (window.location.hash === '#kiosque-rapports') {
+        setPublicPage('kiosque');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setPublicPage('home');
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  const goToHomePage = useCallback(() => {
+    setPublicPage('home');
+    if (
+      window.location.hash === '#donnees-minieres' ||
+      window.location.hash === '#kiosque-rapports'
+    ) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const navigateToSection = useCallback(
+    (sectionId: string) => {
+      if (sectionId === 'donnees-minieres') {
+        setPublicPage('mining-data');
+        if (window.location.hash !== '#donnees-minieres') {
+          window.location.hash = 'donnees-minieres';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (sectionId === 'kiosque-rapports') {
+        setPublicPage('kiosque');
+        if (window.location.hash !== '#kiosque-rapports') {
+          window.location.hash = 'kiosque-rapports';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (publicPage !== 'home') {
+        setPublicPage('home');
+        if (
+          window.location.hash === '#donnees-minieres' ||
+          window.location.hash === '#kiosque-rapports'
+        ) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        window.setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 80);
+        return;
+      }
+
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [publicPage]
+  );
 
   const openAdminDashboard = useCallback(() => {
     setIsAdminView(true);
@@ -102,27 +173,34 @@ export default function App() {
               onSelectReport={setSelectedReport}
               onSelectNews={setSelectedNews}
               onQuickCadastreFilter={() => setExternalPermitFilter('PE')}
+              compactHeaderOnly={publicPage !== 'home'}
+              activePage={publicPage}
+              onGoHome={goToHomePage}
             />
 
             <main>
-              <NewsAndAgendaSection
-                onSelectNews={setSelectedNews}
-                onSelectEvent={setSelectedEvent}
-                onSelectReport={setSelectedReport}
-                onShowAllNews={() => setArchiveModalMode('news')}
-                onShowAllAgenda={() => setArchiveModalMode('agenda')}
-              />
-
-              <MiningDataSection
-                onSelectSite={setSelectedSite}
-                externalPermitFilter={externalPermitFilter}
-                onResetExternalFilter={() => setExternalPermitFilter('Tous')}
-              />
-
-              <KiosqueReportsSection
-                onSelectReport={setSelectedReport}
-                onDownloadReportSheet={handleDownloadReportSheet}
-              />
+              {publicPage === 'mining-data' ? (
+                <MiningDataSection
+                  onSelectSite={setSelectedSite}
+                  externalPermitFilter={externalPermitFilter}
+                  onResetExternalFilter={() => setExternalPermitFilter('Tous')}
+                  onBackHome={goToHomePage}
+                />
+              ) : publicPage === 'kiosque' ? (
+                <KiosqueReportsSection
+                  onSelectReport={setSelectedReport}
+                  onDownloadReportSheet={handleDownloadReportSheet}
+                  onBackHome={goToHomePage}
+                />
+              ) : (
+                <NewsAndAgendaSection
+                  onSelectNews={setSelectedNews}
+                  onSelectEvent={setSelectedEvent}
+                  onSelectReport={setSelectedReport}
+                  onShowAllNews={() => setArchiveModalMode('news')}
+                  onShowAllAgenda={() => setArchiveModalMode('agenda')}
+                />
+              )}
             </main>
 
             <InstitutionalFooter

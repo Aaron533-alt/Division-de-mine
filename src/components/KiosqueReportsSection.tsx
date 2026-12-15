@@ -10,15 +10,18 @@ import {
 import { GeologicalReport } from '../data/lualabaData';
 import { ReportCoverArtwork } from './GeologicalVisuals';
 import { useSiteContent } from '../context/SiteContentContext';
+import { TiltCard } from './TiltCard';
 
 interface KiosqueReportsSectionProps {
   onSelectReport: (report: GeologicalReport) => void;
   onDownloadReportSheet: (report: GeologicalReport) => void;
+  onBackHome?: () => void;
 }
 
 export const KiosqueReportsSection: React.FC<KiosqueReportsSectionProps> = ({
   onSelectReport,
   onDownloadReportSheet,
+  onBackHome,
 }) => {
   const { data } = useSiteContent();
   const reports = data.reports;
@@ -52,8 +55,29 @@ export const KiosqueReportsSection: React.FC<KiosqueReportsSectionProps> = ({
   if (!featuredReport) return null;
 
   return (
-    <section id="kiosque-rapports" className="bg-[#EEF6FF] py-14">
+    <section
+      id="kiosque-rapports"
+      className={`bg-[#EEF6FF] ${
+        onBackHome ? 'min-h-[75vh] pt-8 pb-16 sm:pt-10' : 'py-14'
+      }`}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {onBackHome && (
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#007FFF]/15 pb-4">
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:border-[#007FFF] hover:text-[#004E9E] cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Retour à l&apos;accueil</span>
+            </button>
+            <span className="text-xs font-medium text-slate-600">
+              Portail Provincial <span aria-hidden="true">·</span> Kiosque Géologique &amp; Rapports
+            </span>
+          </div>
+        )}
+
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           {/* Left 4 columns: Featured Report Cover (Image 2 Kiosque Left Spotlight) */}
           <motion.div
@@ -67,17 +91,23 @@ export const KiosqueReportsSection: React.FC<KiosqueReportsSectionProps> = ({
               key={featuredReport.id}
               initial={{ opacity: 0.7, rotate: -2.5, scale: 0.96 }}
               animate={{ opacity: 1, rotate: -1.5, scale: 1 }}
-              whileHover={{ rotate: 0, scale: 1.03, y: -4 }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               onClick={() => onSelectReport(featuredReport)}
               className="w-48 cursor-pointer sm:w-64"
             >
-              <ReportCoverArtwork
-                accessionCode={featuredReport.accessionCode}
-                title={featuredReport.title}
-                category={featuredReport.category}
-                accent={featuredReport.coverAccent}
-              />
+              <TiltCard
+                maxTilt={12}
+                scaleOnHover={1.04}
+                glareOpacity={0.22}
+                className="relative overflow-hidden rounded-lg"
+              >
+                <ReportCoverArtwork
+                  accessionCode={featuredReport.accessionCode}
+                  title={featuredReport.title}
+                  category={featuredReport.category}
+                  accent={featuredReport.coverAccent}
+                />
+              </TiltCard>
             </motion.div>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -179,13 +209,15 @@ export const KiosqueReportsSection: React.FC<KiosqueReportsSectionProps> = ({
               {filteredReports.map((report, index) => {
                 const isFocused = report.id === featuredReport.id;
                 return (
-                  <motion.div
+                  <TiltCard
                     key={report.id}
+                    maxTilt={9}
+                    scaleOnHover={1.025}
+                    glareOpacity={0.14}
                     initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.1 }}
                     transition={{ delay: index * 0.05, duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ y: -6, scale: 1.02 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => {
                       setFeaturedIndex(index);
@@ -200,7 +232,7 @@ export const KiosqueReportsSection: React.FC<KiosqueReportsSectionProps> = ({
                         onSelectReport(report);
                       }
                     }}
-                    className={`group cursor-pointer rounded-xl bg-white p-2.5 shadow-xs transition-all ${
+                    className={`group relative cursor-pointer overflow-hidden rounded-xl bg-white p-2.5 shadow-xs transition-shadow ${
                       isFocused ? 'ring-2 ring-[#007FFF]' : 'hover:shadow-md'
                     }`}
                   >
@@ -219,7 +251,7 @@ export const KiosqueReportsSection: React.FC<KiosqueReportsSectionProps> = ({
                         {report.territory}
                       </p>
                     </div>
-                  </motion.div>
+                  </TiltCard>
                 );
               })}
             </div>

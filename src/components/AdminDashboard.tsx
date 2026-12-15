@@ -47,6 +47,7 @@ import {
   DEFAULT_SITE_SETTINGS,
 } from '../data/lualabaData';
 import { BiometricGateForm, BiometricSettingsPanel } from './BiometricAuthPanel';
+import { TiltCard } from './TiltCard';
 
 interface AdminDashboardProps {
   onExitAdmin: () => void;
@@ -144,78 +145,83 @@ const FolderCard: React.FC<{
   onClick: () => void;
 }> = ({ active, eyebrow, title, countLabel, badges, onClick }) => {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.985 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative text-left w-full pt-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007FFF] rounded-2xl cursor-pointer"
+      className="group relative text-left w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007FFF] rounded-2xl cursor-pointer"
     >
-      {/* Folder raised top-left tab */}
-      <div
-        className={`absolute top-0 left-0 h-4 w-24 rounded-t-xl transition-colors ${
-          active
-            ? 'bg-gradient-to-r from-[#007FFF] to-[#005CC5]'
-            : 'bg-[#EEF3FA] group-hover:bg-[#E2ECF8]'
-        }`}
-      />
-      {/* Folder main body */}
-      <div
-        className={`relative rounded-2xl rounded-tl-none p-4 sm:p-5 transition-all ${
-          active
-            ? 'bg-gradient-to-br from-[#007FFF] via-[#0062CC] to-[#004E9E] text-white shadow-[0_14px_30px_-10px_rgba(0,78,158,0.45)]'
-            : 'bg-[#F4F7FC] hover:bg-[#EBF2FB] text-slate-900 border border-slate-200/70'
-        }`}
+      <TiltCard
+        maxTilt={7}
+        scaleOnHover={1.015}
+        glare={false}
+        whileTap={{ scale: 0.985 }}
+        className="relative w-full pt-3 rounded-2xl"
       >
-        <p
-          className={`text-[10px] font-bold uppercase tracking-wider ${
-            active ? 'text-white/80' : 'text-slate-400'
+        {/* Folder raised top-left tab */}
+        <div
+          className={`absolute top-0 left-0 h-4 w-24 rounded-t-xl transition-colors ${
+            active
+              ? 'bg-gradient-to-r from-[#007FFF] to-[#005CC5]'
+              : 'bg-[#EEF3FA] group-hover:bg-[#E2ECF8]'
+          }`}
+        />
+        {/* Folder main body */}
+        <div
+          className={`relative overflow-hidden rounded-2xl rounded-tl-none p-4 sm:p-5 transition-colors ${
+            active
+              ? 'bg-gradient-to-br from-[#007FFF] via-[#0062CC] to-[#004E9E] text-white shadow-[0_14px_30px_-10px_rgba(0,78,158,0.45)]'
+              : 'bg-[#F4F7FC] hover:bg-[#EBF2FB] text-slate-900 border border-slate-200/70'
           }`}
         >
-          {eyebrow}
-        </p>
-
-        {/* Circular badge cluster */}
-        <div className="mt-3 flex items-center -space-x-2">
-          {badges.map((b, idx) => (
-            <span
-              key={idx}
-              style={{ backgroundColor: b.bg, color: b.text }}
-              className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold ring-2 ${
-                active ? 'ring-[#0062CC]' : 'ring-[#F4F7FC]'
-              }`}
-            >
-              {b.initials}
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-4 flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            <p
-              className={`text-[10px] font-bold uppercase tracking-wider ${
-                active ? 'text-[#F7D618]' : 'text-slate-400'
-              }`}
-            >
-              {countLabel}
-            </p>
-            <p
-              className={`mt-0.5 text-sm font-bold truncate ${
-                active ? 'text-white' : 'text-[#004E9E]'
-              }`}
-            >
-              {title}
-            </p>
-          </div>
-          <ChevronRight
-            className={`w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-              active ? 'text-white/90' : 'text-[#007FFF]'
+          <p
+            className={`text-[10px] font-bold uppercase tracking-wider ${
+              active ? 'text-white/80' : 'text-slate-400'
             }`}
-          />
+          >
+            {eyebrow}
+          </p>
+
+          {/* Circular badge cluster */}
+          <div className="mt-3 flex items-center -space-x-2">
+            {badges.map((b, idx) => (
+              <span
+                key={idx}
+                style={{ backgroundColor: b.bg, color: b.text }}
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold ring-2 ${
+                  active ? 'ring-[#0062CC]' : 'ring-[#F4F7FC]'
+                }`}
+              >
+                {b.initials}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-4 flex items-end justify-between gap-2">
+            <div className="min-w-0">
+              <p
+                className={`text-[10px] font-bold uppercase tracking-wider ${
+                  active ? 'text-[#F7D618]' : 'text-slate-400'
+                }`}
+              >
+                {countLabel}
+              </p>
+              <p
+                className={`mt-0.5 text-sm font-bold truncate ${
+                  active ? 'text-white' : 'text-[#004E9E]'
+                }`}
+              >
+                {title}
+              </p>
+            </div>
+            <ChevronRight
+              className={`w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                active ? 'text-white/90' : 'text-[#007FFF]'
+              }`}
+            />
+          </div>
         </div>
-      </div>
-    </motion.button>
+      </TiltCard>
+    </button>
   );
 };
 
